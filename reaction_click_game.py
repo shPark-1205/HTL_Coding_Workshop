@@ -16,10 +16,10 @@ class ReactionClickGame:
     GAME_SECONDS = 10
 
     # 표적 버튼의 가로 크기를 정합니다.
-    TARGET_WIDTH = 10
+    TARGET_WIDTH = 30
 
     # 표적 버튼의 세로 크기를 정합니다.
-    TARGET_HEIGHT = 3
+    TARGET_HEIGHT = 10
 
     # 프로그램이 처음 시작될 때 한 번 실행되는 함수입니다.
     def __init__(self, root):
@@ -95,7 +95,7 @@ class ReactionClickGame:
         # 클릭할 표적 버튼을 만듭니다. 처음에는 숨겨 두었다가 게임이 시작되면 보여 줍니다.
         self.target_button = tk.Button(
             self.play_area,
-            text="클릭!",
+            text="눌러라",
             font=("맑은 고딕", 12, "bold"),
             bg="tomato",
             fg="white",
