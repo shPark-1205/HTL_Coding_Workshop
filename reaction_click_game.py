@@ -13,7 +13,7 @@ class ReactionClickGame:
     WINDOW_HEIGHT = 500
 
     # 게임이 진행되는 시간을 초 단위로 정합니다.
-    GAME_SECONDS = 10
+    GAME_SECONDS = 7
 
     # 표적 버튼의 가로 크기를 정합니다.
     TARGET_WIDTH = 30
@@ -38,7 +38,7 @@ class ReactionClickGame:
         # 현재 점수를 저장할 변수를 0으로 준비합니다.
         self.score = 0
 
-        # 남은 시간을 저장할 변수를 10초로 준비합니다.
+        # 남은 시간을 설정된 게임 시간인 7초로 준비합니다.
         self.time_left = self.GAME_SECONDS
 
         # 게임이 진행 중인지 기억하는 변수입니다. 처음에는 아직 시작 전이므로 False입니다.
@@ -60,7 +60,11 @@ class ReactionClickGame:
         self.score_label.pack(side="left", padx=20)
 
         # 남은 시간을 보여 줄 글자 라벨을 만듭니다.
-        self.time_label = tk.Label(self.info_frame, text="남은 시간: 10초", font=("맑은 고딕", 14))
+        self.time_label = tk.Label(
+            self.info_frame,
+            text=f"남은 시간: {self.GAME_SECONDS}초",
+            font=("맑은 고딕", 14),
+        )
 
         # 시간 라벨을 점수 라벨 옆에 배치합니다.
         self.time_label.pack(side="left", padx=20)
@@ -109,7 +113,7 @@ class ReactionClickGame:
         # 점수를 다시 0점으로 초기화합니다.
         self.score = 0
 
-        # 남은 시간을 다시 10초로 초기화합니다.
+        # 남은 시간을 다시 설정된 게임 시간인 7초로 초기화합니다.
         self.time_left = self.GAME_SECONDS
 
         # 게임이 진행 중이라고 표시합니다.
