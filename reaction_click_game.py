@@ -15,11 +15,8 @@ class ReactionClickGame:
     # 게임이 진행되는 시간을 초 단위로 정합니다.
     GAME_SECONDS = 10
 
-    # 표적 버튼의 가로 크기를 정합니다.
-    TARGET_WIDTH = 10
-
-    # 표적 버튼의 세로 크기를 정합니다.
-    TARGET_HEIGHT = 3
+    # 표적 원의 지름을 픽셀 단위로 정합니다.
+    TARGET_SIZE = 70
 
     # 프로그램이 처음 시작될 때 한 번 실행되는 함수입니다.
     def __init__(self, root):
@@ -27,7 +24,7 @@ class ReactionClickGame:
         self.root = root
 
         # 창의 제목 표시줄에 보일 글자를 정합니다.
-        self.root.title("순발력 테스트 클릭 게임")
+        self.root.title("CLICK GAME")
 
         # 창 크기를 "가로x세로" 형태로 지정합니다.
         self.root.geometry(f"{self.WINDOW_WIDTH}x{self.WINDOW_HEIGHT}")
@@ -54,13 +51,13 @@ class ReactionClickGame:
         self.info_frame.pack(pady=10)
 
         # 점수를 보여 줄 글자 라벨을 만듭니다.
-        self.score_label = tk.Label(self.info_frame, text="점수: 0", font=("맑은 고딕", 14))
+        self.score_label = tk.Label(self.info_frame, text="SCORE: 0", font=("맑은 고딕", 14))
 
         # 점수 라벨을 왼쪽에 배치하고 오른쪽에 여백을 줍니다.
         self.score_label.pack(side="left", padx=20)
 
         # 남은 시간을 보여 줄 글자 라벨을 만듭니다.
-        self.time_label = tk.Label(self.info_frame, text="남은 시간: 10초", font=("맑은 고딕", 14))
+        self.time_label = tk.Label(self.info_frame, text="TIME: 10초", font=("맑은 고딕", 14))
 
         # 시간 라벨을 점수 라벨 옆에 배치합니다.
         self.time_label.pack(side="left", padx=20)
@@ -68,7 +65,7 @@ class ReactionClickGame:
         # 게임을 시작하는 버튼을 만듭니다.
         self.start_button = tk.Button(
             self.root,
-            text="게임 시작",
+            text="GAME START",
             font=("맑은 고딕", 14),
             command=self.start_game,
         )
@@ -79,7 +76,7 @@ class ReactionClickGame:
         # 표적 버튼이 움직일 넓은 놀이 공간을 만듭니다.
         self.play_area = tk.Frame(
             self.root,
-            width=self.WINDOW_WIDTH,
+            width=580,
             height=300,
             bg="white",
             relief="solid",
@@ -92,17 +89,38 @@ class ReactionClickGame:
         # pack이나 grid가 안쪽 위젯 크기에 맞춰 프레임 크기를 바꾸지 못하게 합니다.
         self.play_area.pack_propagate(False)
 
-        # 클릭할 표적 버튼을 만듭니다. 처음에는 숨겨 두었다가 게임이 시작되면 보여 줍니다.
-        self.target_button = tk.Button(
+        # 클릭할 원형 표적을 만듭니다. 처음에는 숨겨 두었다가 게임이 시작되면 보여 줍니다.
+        self.target_canvas = tk.Canvas(
             self.play_area,
-            text="클릭!",
-            font=("맑은 고딕", 12, "bold"),
-            bg="tomato",
-            fg="white",
-            width=self.TARGET_WIDTH,
-            height=self.TARGET_HEIGHT,
-            command=self.hit_target,
+            width=self.TARGET_SIZE,
+            height=self.TARGET_SIZE,
+            highlightthickness=0,
+            bg=self.play_area["bg"],
+            cursor="hand2",
         )
+
+        # 원형 표적을 그립니다.
+        self.target_oval = self.target_canvas.create_oval(
+            2,
+            2,
+            self.TARGET_SIZE - 2,
+            self.TARGET_SIZE - 2,
+            fill="pink",
+            outline="tomato",
+        )
+
+        # 표적 안에 글자를 넣습니다.
+        self.target_text = self.target_canvas.create_text(
+            self.TARGET_SIZE // 2,
+            self.TARGET_SIZE // 2,
+            text="Click!",
+            fill="white",
+            font=("맑은 고딕", 12, "bold"),
+        )
+
+        # 원형 표적의 어느 부분을 눌러도 같은 동작을 하게 만듭니다.
+        self.target_canvas.tag_bind(self.target_oval, "<Button-1>", lambda event: self.hit_target())
+        self.target_canvas.tag_bind(self.target_text, "<Button-1>", lambda event: self.hit_target())
 
     # 시작 버튼을 눌렀을 때 실행되는 함수입니다.
     def start_game(self):
@@ -119,10 +137,10 @@ class ReactionClickGame:
         self.start_button.config(state="disabled")
 
         # 점수 라벨을 초기 점수로 다시 표시합니다.
-        self.score_label.config(text="점수: 0")
+        self.score_label.config(text="SCORE: 0")
 
         # 시간 라벨을 초기 시간으로 다시 표시합니다.
-        self.time_label.config(text=f"남은 시간: {self.time_left}초")
+        self.time_label.config(text=f"TIME: {self.time_left}초")
 
         # 표적 버튼을 무작위 위치에 처음 배치합니다.
         self.move_target()
@@ -156,11 +174,11 @@ class ReactionClickGame:
         # 놀이 공간의 실제 세로 크기를 가져옵니다.
         area_height = self.play_area.winfo_height()
 
-        # 표적 버튼의 실제 가로 크기를 가져옵니다.
-        target_width = self.target_button.winfo_reqwidth()
+        # 표적 원의 가로 크기를 가져옵니다.
+        target_width = self.target_canvas.winfo_reqwidth()
 
-        # 표적 버튼의 실제 세로 크기를 가져옵니다.
-        target_height = self.target_button.winfo_reqheight()
+        # 표적 원의 세로 크기를 가져옵니다.
+        target_height = self.target_canvas.winfo_reqheight()
 
         # 표적이 오른쪽 밖으로 나가지 않도록 가능한 x 좌표의 최댓값을 계산합니다.
         max_x = area_width - target_width
@@ -175,7 +193,7 @@ class ReactionClickGame:
         y = random.randint(0, max_y)
 
         # place는 x, y 좌표를 직접 지정해서 위젯을 배치하는 방법입니다.
-        self.target_button.place(x=x, y=y)
+        self.target_canvas.place(x=x, y=y)
 
     # 1초마다 남은 시간을 줄이는 함수입니다.
     def count_down(self):
@@ -201,10 +219,10 @@ class ReactionClickGame:
         self.is_playing = False
 
         # 시간 라벨을 0초로 표시합니다.
-        self.time_label.config(text="남은 시간: 0초")
+        self.time_label.config(text="TIME: 0초")
 
-        # 표적 버튼을 화면에서 숨깁니다.
-        self.target_button.place_forget()
+        # 표적을 화면에서 숨깁니다.
+        self.target_canvas.place_forget()
 
         # 시작 버튼을 다시 활성화해서 새 게임을 시작할 수 있게 합니다.
         self.start_button.config(state="normal")
