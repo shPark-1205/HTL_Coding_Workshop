@@ -16,7 +16,7 @@ class ReactionClickGame:
     GAME_SECONDS = 10
 
     # 표적 버튼의 가로 크기를 정합니다.
-    TARGET_WIDTH = 10
+    TARGET_WIDTH = 8
 
     # 표적 버튼의 세로 크기를 정합니다.
     TARGET_HEIGHT = 3
