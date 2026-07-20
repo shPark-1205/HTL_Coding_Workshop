@@ -7,7 +7,7 @@ import random
 # 클래스는 관련 있는 변수와 기능을 한곳에 묶어 주는 상자라고 생각하면 됩니다.
 class ReactionClickGame:
     # 게임 화면의 가로 크기를 정합니다.
-    WINDOW_WIDTH = 600
+    WINDOW_WIDTH = 1200
 
     # 게임 화면의 세로 크기를 정합니다.
     WINDOW_HEIGHT = 400
